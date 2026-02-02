@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card p-4 text-center">
+  <h3 class="mb-3">Report</h3>
+  <div class="row">
+    <div class="col-md-4 mb-3">
+      <div class="p-3 bg-success bg-opacity-25 rounded">
+        <h5>Total Income</h5>
+        <p id="income" class="fs-4 fw-bold report-number">0</p>
+      </div>
+    </div>
+    <div class="col-md-4 mb-3">
+      <div class="p-3 bg-danger bg-opacity-25 rounded">
+        <h5>Total Expense</h5>
+        <p id="expense" class="fs-4 fw-bold report-number">0</p>
+      </div>
+    </div>
+    <div class="col-md-4 mb-3">
+      <div class="p-3 bg-info bg-opacity-25 rounded">
+        <h5>Net</h5>
+        <p id="net" class="fs-4 fw-bold report-number">0</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  async function loadReport() {
+    const res = await fetch("/report-data");
+    const data = await res.json();
+    document.getElementById("income").textContent = data.total_income;
+    document.getElementById("expense").textContent = data.total_expense;
+    document.getElementById("net").textContent = data.net;
+  }
+  loadReport();
+</script>
+{% endblock %}

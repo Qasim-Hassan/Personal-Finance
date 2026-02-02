@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card p-4">
+  <h3 class="mb-3">Transactions</h3>
+  <!-- this element is required for JS -->
+  <ul id="txnList" class="list-group"></ul>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  async function loadTransactions() {
+    const list = document.getElementById("txnList");
+    if (!list) {
+      console.error("txnList element not found");
+      return;
+    }
+
+    list.innerHTML = '<li class="list-group-item text-muted">Loading...</li>';
+
+    try {
+      const res = await fetch("/api/transactions");
+      if (!res.ok) {
+        list.innerHTML = '<li class="list-group-item text-danger">Failed to load transactions</li>';
+        return;
+      }
+      const data = await res.json();
+      list.innerHTML = "";
+
+      if (!data || data.length === 0) {
+        list.innerHTML = '<li class="list-group-item text-muted">No transactions yet.</li>';
+        return;
+      }
+
+      data.reverse().forEach(t => {
+        const li = document.createElement("li");
+        li.className = "list-group-item d-flex justify-content-between align-items-center";
+        li.innerHTML = `
+          <span class="text-capitalize">${t.category} <small class="text-muted">(${t.type})</small></span>
+          <strong class="${t.type === 'income' ? 'text-success' : 'text-danger'}">${t.amount}</strong>
+        `;
+        list.appendChild(li);
+      });
+    } catch (err) {
+      console.error("Load transactions error:", err);
+      list.innerHTML = '<li class="list-group-item text-danger">Error loading transactions</li>';
+    }
+  }
+
+  loadTransactions();
+</script>
+{% endblock %}
